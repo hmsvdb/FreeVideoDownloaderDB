@@ -1,12 +1,16 @@
-{
-  "name": "social-video-downloader",
-  "version": "1.0.0",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.19.2"
-  }
+const response = await fetch(apiUrl);
+const raw = await response.text();
+
+let data;
+
+try {
+  data = raw ? JSON.parse(raw) : null;
+} catch {
+  throw new Error("Download server returned an invalid response.");
+}
+
+if (!response.ok || !data) {
+  throw new Error(
+    data?.error || "Download server returned an empty response."
+  );
 }
