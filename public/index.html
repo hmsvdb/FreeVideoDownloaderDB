@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Social Video Downloader</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 20px; min-height: 100vh;
+      background: #0f172a; color: #f8fafc;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .ad-slot {
+      width: 100%; max-width: 728px; min-height: 90px;
+      background: #1e293b; border: 1px dashed #475569;
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      color: #64748b; font-size: 0.85rem; margin: 16px 0;
+    }
+    .card {
+      width: 100%; max-width: 600px; background: #1e293b;
+      padding: 32px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    p.subtitle { color: #94a3b8; margin: 0 0 24px; font-size: 0.95rem; }
+    input[type="url"] {
+      width: 100%; padding: 14px 16px; border-radius: 10px;
+      border: 1px solid #334155; background: #0f172a; color: #fff;
+      font-size: 1rem; margin-bottom: 12px; outline: none;
+    }
+    input[type="url"]:focus { border-color: #3b82f6; }
+    .controls { display: flex; gap: 10px; }
+    select {
+      padding: 14px; border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: #fff; font-size: 1rem; cursor: pointer;
+    }
+    button {
+      flex: 1; padding: 14px; border: none; border-radius: 10px;
+      background: #3b82f6; color: #fff; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    button:hover { background: #2563eb; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    #status { margin-top: 16px; font-size: 0.95rem; min-height: 22px; }
+    .error { color: #f87171; }
+    .success { color: #4ade80; }
+    .platforms { margin-top: 20px; font-size: 0.85rem; color: #64748b; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Banner Ad Slot: Paste your ad network script here -->
+  <div class="ad-slot">Top Banner Ad Space (728x90)</div>
+
+  <div class="card">
+    <h1>Universal Video Downloader</h1>
+    <p class="subtitle">Paste a link from YouTube, TikTok, Instagram, Facebook &amp; more. Free, unlimited, no signup.</p>
+
+    <form id="downloadForm">
+      <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." required />
+      <div class="controls">
+        <select id="format">
+          <option value="mp4">Video (MP4)</option>
+          <option value="mp3">Audio (MP3)</option>
+        </select>
+        <button type="submit" id="submitBtn">Download</button>
+      </div>
+    </form>
+
+    <div id="status"></div>
+    <div class="platforms">Supported: YouTube • TikTok • Instagram • Facebook • X (Twitter) • 1,000+ sites</div>
+  </div>
+
+  <!-- Bottom Banner Ad Slot: Paste your ad network script here -->
+  <div class="ad-slot">Bottom Banner Ad Space (728x90)</div>
+
+  <script>
+    const form = document.getElementById('downloadForm');
+    const status = document.getElementById('status');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = document.getElementById('videoUrl').value.trim();
+      const format = document.getElementById('format').value;
+
+      status.className = '';
+      status.textContent = 'Processing video... This may take a few seconds.';
+      submitBtn.disabled = true;
+
+      try {
+        const response = await fetch('/api/download', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, format })
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.error || 'Download failed.');
+        }
+
+        const blob = await response.blob();
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = `download_${Date.now()}.${format}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(downloadUrl);
+
+        status.className = 'success';
+        status.textContent = 'Download started!';
+      } catch (err) {
+        status.className = 'error';
+        status.textContent = err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
